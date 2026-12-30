@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081710">
+<title>DiDi Dillydally Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#07130f;--panel:#0c1d15;--line:#284e38;--muted:#a0b9a7;--green:#a2ff82;--amber:#f7c875;--white:#eaf4e7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 0,#1b3823 0,transparent 55%),var(--bg);font:16px/1.5 system-ui,sans-serif;color:var(--white)}
+button,select{font:inherit}button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:3px}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.shell{max-width:1160px;margin:auto;padding:24px clamp(14px,4vw,36px) 35px}.top{display:flex;gap:17px;align-items:center;padding:8px 0 22px;border-bottom:1px solid var(--line)}.mark{width:62px;height:62px;display:grid;place-items:center;border:2px solid var(--green);border-radius:15px;font:bold 26px monospace;letter-spacing:-4px;padding-right:4px;color:var(--green);box-shadow:inset 0 0 22px #a2ff821a}
+h1{font:800 clamp(22px,4vw,36px)/1.1 system-ui;margin:0;letter-spacing:-.035em}.name{color:var(--green);font-weight:800;text-transform:none;letter-spacing:0}.sub{font:12px/1.5 monospace;color:var(--muted);margin:6px 0 0;letter-spacing:.07em}.signal{margin-left:auto;text-align:right;color:var(--amber);font:bold 12px monospace;white-space:nowrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:20px 0 14px}nav button{border:1px solid var(--line);background:#10251a;color:var(--muted);border-radius:9px;padding:15px;text-align:center;font-weight:700}nav button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#102314}nav button:hover{filter:brightness(1.12)}
+.notice{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--amber);margin:12px 0 20px}.notice::before{content:"";width:9px;height:9px;border:1px solid var(--amber);transform:rotate(45deg);flex:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(245px,1fr);gap:15px}.panel{background:linear-gradient(140deg,#12261a,#0b1b13);border:1px solid var(--line);border-radius:12px;overflow:hidden}.panelpad{padding:20px}.panelhead{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}h2{font-size:18px;margin:0}h3{margin:0 0 8px;font-size:15px}.mono,.micro{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.micro{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.live{color:var(--green)}
+.scope{background:#040e08;padding:6px 12px 0;position:relative}canvas{width:100%;height:auto;aspect-ratio:1.12;display:block}.scopefoot{display:flex;justify-content:space-between;padding:11px 16px;border-top:1px solid #1b3b26;font:11px monospace;color:var(--muted)}
+.statusname{font:800 clamp(22px,3vw,30px)/1.1 system-ui;color:var(--green);margin:10px 0 6px}.statusline{color:var(--muted);font-size:14px;margin:0}.tag{color:var(--amber);font:12px monospace;display:inline-block;border:1px solid #775e38;border-radius:5px;padding:6px 9px;margin:16px 0 0}.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:19px;gap:9px}.metric{padding:12px;background:#091910;border:1px solid #24422d;border-radius:8px}.metric strong{display:block;font:700 24px monospace;color:var(--green);margin-top:5px}.route{list-style:none;padding:0;margin:14px 0 0}.route li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #24422d;font-size:13px}.route li:last-child{border-bottom:0}.route span:first-child{width:9px;height:9px;border-radius:50%;border:1px solid var(--muted);flex:none}.route .past span:first-child{background:var(--green);border-color:var(--green)}.route .current{color:var(--amber);font-weight:700}.route .current span:first-child{background:var(--amber);border-color:var(--amber);box-shadow:0 0 9px var(--amber)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0}.controls button,.controls select{border:1px solid #466b4e;border-radius:8px;padding:10px 14px;background:#182e20;color:var(--white)}.controls .primary{background:var(--green);border-color:var(--green);color:#102314;font-weight:800}.controls label{margin-left:auto;font-size:12px;color:var(--muted)}.controls select{margin-left:6px}.footer{border-top:1px solid var(--line);margin-top:23px;padding-top:13px;color:var(--muted);font-size:12px}.historytop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.log{list-style:none;padding:0;margin:14px 0 0}.log li{display:grid;grid-template-columns:85px 1fr;gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}.log time{font:12px monospace;color:var(--amber)}.log strong{font-size:15px;display:block}.log small{color:var(--muted);font-size:13px}.log .empty{display:block;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:720px){.shell{padding-top:14px}.layout{grid-template-columns:1fr}.top{gap:11px}.mark{width:47px;height:47px;font-size:22px}.signal{font-size:10px}.sub{font-size:10px}.panelpad{padding:16px}.controls label{margin-left:0}.scopefoot{font-size:10px}nav button{padding:12px 7px}.log li{grid-template-columns:70px 1fr}}
+@media(max-width:390px){.signal{display:none}.scope{padding:0 3px}.scopefoot{padding:8px}}
+
+/* Refined modern dashboard with a classic radar centerpiece. */
+:root{--bg:#080f1a;--panel:#101c2b;--line:#23374a;--muted:#a3b4c5;--green:#59f4c1;--amber:#ffcf89;--white:#f0f6fa}
+body{background:radial-gradient(ellipse at 16% 0,#183849 0,transparent 53%),var(--bg)}
+.shell{max-width:1190px;padding-top:30px}
+.top{border:none;padding:0 0 18px;gap:14px}
+.mark{width:58px;height:58px;border-radius:18px;border:1px solid #327e79;background:linear-gradient(135deg,#214e50,#132633);padding:0;box-shadow:none;position:relative}
+.mark span{display:block;position:relative;width:31px;height:31px;border:1.5px solid var(--green);border-radius:50%;background:conic-gradient(from 35deg,#59f4c199,transparent 100deg);box-shadow:0 0 15px #59f4c122}
+.mark span:before{content:"";position:absolute;inset:7px;border:1px solid #59f4c177;border-radius:50%}
+.mark span:after{content:"";position:absolute;top:13px;left:13px;width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+h1{font-weight:770;font-size:clamp(23px,4vw,38px);letter-spacing:-.045em}
+.sub{font:13px/1.5 system-ui;letter-spacing:0;color:var(--muted)}
+.signal{background:#183c36;border:1px solid #306357;color:var(--green);border-radius:30px;padding:9px 12px;font:600 12px system-ui}
+nav{display:flex;gap:6px;background:#0b1522;border:1px solid var(--line);border-radius:12px;padding:5px;margin-top:4px}
+nav button{flex:1;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--muted);text-align:center}
+nav button[aria-selected=true]{background:#244345;border-color:#346963;color:var(--green);box-shadow:0 3px 8px #0003}
+.notice{color:var(--muted);font-size:12px;margin:14px 2px 20px}.notice:before{border-color:var(--amber)}
+.layout{grid-template-columns:minmax(0,1.72fr) minmax(260px,1fr);gap:16px}
+.panel{background:linear-gradient(145deg,#132333,#0d1926);border-radius:16px;box-shadow:0 14px 40px #0003}
+.panelhead{padding:19px 20px;border-color:var(--line)}.panelhead h2{font-size:19px;letter-spacing:-.025em}
+.micro{font:600 11px/1.5 system-ui;letter-spacing:.075em}.live{background:#183b38;padding:6px 10px;border-radius:20px;letter-spacing:0;white-space:nowrap;text-transform:none}
+.scope{padding:4px 6px;background:radial-gradient(ellipse,#102c32,#070f1b 76%)}
+.scopefoot{border-color:var(--line);font:12px/1.5 system-ui;padding:13px 18px;gap:12px}
+.legend-dot{display:inline-block;width:9px;height:9px;background:var(--green);border-radius:50%;box-shadow:0 0 9px var(--green);margin-right:5px}
+.panelpad{padding:21px}
+.statusname{color:var(--white);font-size:clamp(22px,3vw,29px);letter-spacing:-.035em}
+.tag{font:600 12px system-ui;color:var(--amber);background:#4a3723;border:1px solid #735633;border-radius:22px;padding:7px 12px}
+.stats{gap:10px}.metric{background:#0b1623;border:1px solid #26394a;border-radius:12px;padding:14px}
+.metric strong{font:700 23px/1.4 system-ui;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.route li{border-color:#26394a;font-size:14px;padding:10px 0}.route .current{color:var(--green)}.route .current span:first-child{background:var(--green);border-color:var(--green);box-shadow:0 0 10px var(--green)}
+.controls{padding:14px;background:#101e2c;border:1px solid var(--line);border-radius:13px;margin-top:16px}
+.controls button,.controls select{border-color:#32485c;background:#172838;border-radius:9px;color:var(--white)}
+.controls .primary{background:var(--green);border-color:var(--green);color:#09261e}
+.footer{border-color:var(--line)}.log li{border-color:var(--line)}
+@media(max-width:720px){.shell{padding-top:18px}.layout{grid-template-columns:1fr}.mark{width:49px;height:49px;border-radius:14px}.signal{font-size:10px;padding:7px}.panelpad{padding:16px}.panelhead{padding:15px}.scopefoot{font-size:11px;padding:10px}.controls{padding:10px}.sub{font-size:11px}}
+@media(max-width:390px){.signal{display:none}.mark{height:44px;width:44px;flex:none}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+<div class="mark" aria-hidden="true"><span></span></div>
+<div><h1>DiDi Dillydally Tracker</h1><p class="sub">Simulated journey · Greenville, NC</p></div>
+<div class="signal"><span class="dot"></span>Simulation online</div>
+</header>
+<nav role="tablist" aria-label="Tracker pages">
+<button id="radarTab" role="tab" aria-controls="radarPage" aria-selected="true">◉ &nbsp; Radar Tracker</button>
+<button id="logTab" role="tab" aria-controls="logPage" aria-selected="false" tabindex="-1">▤ &nbsp; Stop History</button>
+</nav>
+<p class="notice">Simulation only — fictional movements and visits, not real GPS data.</p>
+<section id="radarPage" role="tabpanel" aria-labelledby="radarTab">
+<div class="layout">
+<div class="panel">
+<div class="panelhead"><h2>Greenville radar</h2><span class="micro live" id="scopeState">Sweep active</span></div>
+<div class="scope"><canvas id="radar" width="760" height="680" aria-label="Animated radar illustration of DiDi's simulated route around Greenville, North Carolina. Schematic map, not to scale.">A simulated route through Greenville.</canvas></div>
+<div class="scopefoot"><span><span class="legend-dot"></span> DiDi’s position</span><span>Illustrative map · not to scale</span></div>
+</div>
+<aside class="panel panelpad">
+<div class="micro">Tracking <span class="name">DiDi</span></div>
+<div class="statusname" id="current">Starting route</div>
+<p class="statusline" id="detail">Acquiring simulated signal...</p>
+<span class="tag" id="status">Traveling</span>
+<div class="stats">
+<div class="metric"><div class="micro">Speed (sim.)</div><strong id="speed">0 mph</strong></div>
+<div class="metric"><div class="micro">Stops made</div><strong id="count">0</strong></div>
+<div class="metric"><div class="micro">Heading</div><strong id="heading">—</strong></div>
+<div class="metric"><div class="micro">Session</div><strong id="elapsed">00:00</strong></div>
+</div>
+<h3 style="margin-top:21px">Today's dillydally route</h3>
+<ol class="route" id="routeList"></ol>
+</aside>
+</div>
+</section>
+<section id="logPage" role="tabpanel" aria-labelledby="logTab" hidden>
+<div class="panel panelpad">
+<div class="historytop"><div><div class="micro"><span class="name">DiDi</span> / Journey log</div><h2>DiDi’s Stop History</h2></div><span class="tag" style="margin:0" id="logCount">0 simulated stops</span></div>
+<p class="statusline">Places DiDi has visited during this fictional run. The log updates as the simulation continues.</p>
+<ol class="log" id="history" aria-live="polite"></ol>
+</div>
+</section>
+<div class="controls" aria-label="Simulation controls">
+<button class="primary" id="play">Ⅱ Pause</button>
+<button id="reset">↺ Restart route</button>
+<label for="rate">Simulation speed <select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+</div>
+<footer class="footer">DiDi Dillydally Tracker · Built for laughs. Locations are fictional examples; this site never requests location access, stores personal data, or sends tracking information.</footer>
+</main>
+<script>
+"use strict";
+// Customize these imaginary stops, coordinates and notes to change the demo.
+const stops=[
+ {name:"Starting point",x:0.25,y:0.72,note:"DiDi is ready to roll.",short:"START"},
+ {name:"Coffee shop",x:0.26,y:0.34,note:"A little coffee break.",short:"COFFEE"},
+ {name:"Uptown Greenville",x:0.47,y:0.24,note:"Taking the scenic route.",short:"UPTOWN"},
+ {name:"Shopping center",x:0.75,y:0.43,note:"Just looking... probably.",short:"SHOPPING"},
+ {name:"Grocery store",x:0.67,y:0.69,note:"Picking up a few things.",short:"GROCERY"},
+ {name:"Lunch spot",x:0.39,y:0.78,note:"Time for a bite.",short:"LUNCH"},
+ {name:"Back to starting point",x:0.25,y:0.72,note:"Dillydally mission accomplished.",short:""}
+];
+const $=id=>document.getElementById(id), canvas=$("radar"),ctx=canvas.getContext("2d");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let time=0,running=true,rate=1,last=performance.now(),log=[],arrivals=0;
+const drive=18,dwell=12,cycle=drive+dwell,end=(stops.length-1)*cycle;
+const format=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0");
+function phase(){
+ if(time>=end)return {from:stops.length-2,to:stops.length-1,p:1,parked:true,done:true};
+ const from=Math.floor(time/cycle),t=time%cycle;
+ return {from,to:from+1,p:Math.min(t/drive,1),parked:t>=drive,done:false};
+}
+function pos(q){const a=stops[q.from],b=stops[q.to];return [a.x+(b.x-a.x)*q.p,a.y+(b.y-a.y)*q.p]}
+function updateLog(){
+ const count=Math.min(stops.length-1,Math.floor((time+dwell)/cycle));
+ while(arrivals<count){arrivals++;log.unshift({stop:stops[arrivals],at:(arrivals-1)*cycle+drive});}
+ $("logCount").textContent=log.length+" simulated stop"+(log.length===1?"":"s");
+ $("history").replaceChildren(...(log.length?log.map(e=>{
+   const li=document.createElement("li"),t=document.createElement("time"),div=document.createElement("div"),b=document.createElement("strong"),s=document.createElement("small");
+   t.textContent="T+"+format(e.at);b.textContent=e.stop.name;s.textContent=e.stop.note;div.append(b,s);li.append(t,div);return li;
+ }):[Object.assign(document.createElement("li"),{className:"empty",textContent:"No stops yet. Keep the simulation running and watch the first visit appear."})]));
+}
+function update(){
+ const q=phase(), dest=stops[q.to], origin=stops[q.from];
+ $("current").textContent=q.parked?dest.name:"Heading to "+dest.name;
+ $("detail").textContent=q.parked?dest.note:"DiDi is dillydallying around Greenville.";
+ $("status").textContent=q.done?"Route complete":q.parked?"At a stop":"Traveling";
+ $("speed").textContent=q.parked?"0 mph":(22+Math.round(9*Math.sin(q.p*Math.PI)))+" mph";
+ const deg=(Math.atan2(dest.x-origin.x,origin.y-dest.y)*180/Math.PI+360)%360;
+ $("heading").textContent=q.parked?"—":String(Math.round(deg)).padStart(3,"0")+"°";
+ $("elapsed").textContent=format(time);
+ const expected=Math.min(stops.length-1,Math.floor((time+dwell)/cycle));
+ if(expected!==arrivals)updateLog();
+ $("count").textContent=arrivals;
+ if(q.to!==Number($("routeList").dataset.to)||q.parked!==($("routeList").dataset.parked==="true")){
+  $("routeList").dataset.to=q.to;$("routeList").dataset.parked=q.parked;
+  $("routeList").replaceChildren(...stops.slice(1).map((s,i)=>{
+   const li=document.createElement("li");li.className=i+1<q.to?"past":i+1===q.to?"current":"";
+   const dot=document.createElement("span"),txt=document.createElement("span");txt.textContent=s.name+(i+1===q.to?(q.parked?" • arrived":" • next"):"");li.append(dot,txt);return li;
+  }));
+ }
+ $("scopeState").textContent=q.done?"Route complete":running?"Sweep active":"Sweep paused";
+ $("play").textContent=running?"Ⅱ Pause":"▶ Resume";$("play").setAttribute("aria-label",running?"Pause simulation":"Resume simulation");$("play").disabled=q.done;
+}
+function draw(){
+ const w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,R=Math.min(w,h)*.452,q=phase(),p=pos(q);
+ const X=x=>cx+(x-.5)*R*2,Y=y=>cy+(y-.5)*R*2;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#08131e";ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
+ const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,"#123c40");g.addColorStop(1,"#0a1a29");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // Schematic streets and the Tar River; no precise real-world coordinates.
+ const path=(points,color,width,dash=[])=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.stroke();ctx.setLineDash([]);};
+ for(let n=0;n<=10;n++){let a=n/10;path([[a,0],[a,1]],"#27404b",1);path([[0,a],[1,a]],"#27404b",1);}
+ path([[0,.17],[.21,.10],[.45,.15],[.7,.10],[1,.18]],"#286275",10);
+ path([[.12,.90],[.32,.64],[.45,.50],[.70,.77],[.92,.65]],"#415866",3);
+ path([[.05,.43],[.32,.44],[.57,.34],[.93,.44]],"#415866",3);
+ ctx.fillStyle="#8facbd";ctx.font="12px monospace";ctx.fillText("TAR RIVER",X(.16),Y(.13));
+ // Airport-style range rings and compass radials.
+ ctx.strokeStyle="#65c7be45";ctx.lineWidth=1;
+ for(let i=1;i<=4;i++){ctx.beginPath();ctx.arc(cx,cy,R*i/4,0,Math.PI*2);ctx.stroke();}
+ for(let i=0;i<12;i++){let a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.stroke();}
+ // Sweep, animated by simulated elapsed time. Reduced-motion users get a static beam.
+ const a=reduced?-Math.PI/4:time*1.08-Math.PI/2;
+ // Bright trailing cone, with smooth luminous scan line.
+ for(let i=0;i<96;i++){
+   const u=(i+1)/96;
+   ctx.fillStyle="rgba(67,255,193,"+(0.007+0.31*Math.pow(u,3))+")";
+   ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a-1.28+i*1.28/96,a-1.28+(i+1)*1.28/96);ctx.closePath();ctx.fill();
+ }
+ ctx.save();ctx.shadowColor="#59f4c1";ctx.shadowBlur=18;ctx.strokeStyle="#8affdf";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.stroke();ctx.restore();
+ path(stops.map(s=>[s.x,s.y]),"#67cebd80",2,[6,7]);
+ path([...stops.slice(0,q.from+1).map(s=>[s.x,s.y]),p],"#87fbe0",3);
+ for(const s of stops){if(!s.short)continue;let x=X(s.x),y=Y(s.y);ctx.fillStyle="#a1c8d0";ctx.fillRect(x-3,y-3,6,6);ctx.font="600 13px system-ui";ctx.fillText(s.short,x+10,y-7);}
+ const x=X(p[0]),y=Y(p[1]),pulse=reduced?.6:((time*1.4)%1);
+ ctx.save();
+ ctx.strokeStyle="rgba(89,244,193,"+(0.7*(1-pulse))+")";ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(x,y,12+pulse*20,0,Math.PI*2);ctx.stroke();
+ ctx.shadowColor="#59f4c1";ctx.shadowBlur=20;ctx.fillStyle="#d0fff0";
+ ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.strokeStyle="#59f4c1";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.stroke();
+ const lx=x>cx+R*.45?x-90:x+18,ly=y-34;
+ ctx.fillStyle="#102a35";ctx.fillRect(lx-6,ly-5,58,27);
+ ctx.strokeStyle="#59f4c1";ctx.lineWidth=1;ctx.strokeRect(lx-6,ly-5,58,27);
+ ctx.font="bold 19px system-ui";ctx.fillStyle="#d0fff0";ctx.fillText("DiDi",lx,ly+15);
+ ctx.restore();
+ ctx.restore();
+ ctx.strokeStyle="#5e9caa";ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+ for(let i=0;i<72;i++){let a=i*Math.PI/36-Math.PI/2,r1=R+(i%6===0?1:3),r2=R+(i%6===0?10:6);ctx.strokeStyle=i%6===0?"#a0d2d7":"#426270";ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);ctx.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);ctx.stroke();}
+ ctx.font="600 14px system-ui";ctx.fillStyle="#a0d2d7";ctx.textAlign="center";ctx.fillText("N",cx,cy-R-15);ctx.fillText("S",cx,cy+R+23);ctx.fillText("W",cx-R-23,cy+5);ctx.fillText("E",cx+R+23,cy+5);ctx.textAlign="left";
+}
+function tick(now){
+ const delta=Math.min((now-last)/1000,.15);last=now;
+ if(running){time=Math.min(end,time+delta*rate);if(time>=end)running=false;}
+ update();if(!$("radarPage").hidden)draw();requestAnimationFrame(tick);
+}
+function tab(which,focus=false){
+ const radar=which==="radar";
+ $("radarPage").hidden=!radar;$("logPage").hidden=radar;
+ for(const [id,active] of [["radarTab",radar],["logTab",!radar]]){$(id).setAttribute("aria-selected",active);$(id).tabIndex=active?0:-1;}
+ if(focus)$(radar?"radarTab":"logTab").focus();
+}
+$("radarTab").onclick=()=>tab("radar");$("logTab").onclick=()=>tab("log");
+document.querySelector("nav").addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();tab(e.key==="Home"?"radar":e.key==="End"?"log":$("radarPage").hidden?"radar":"log",true);}});
+$("play").onclick=()=>{if(time<end)running=!running;};
+$("reset").onclick=()=>{time=0;arrivals=0;log=[];running=true;$("routeList").dataset.to="";updateLog();update();};
+$("rate").onchange=e=>{rate=Number(e.target.value);};
+updateLog();update();draw();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
